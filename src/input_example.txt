@@ -1,0 +1,223 @@
+#
+# naca with RANSSAneg equations, weak gradient method, Sutherland viscosity law
+#
+
+system         = "RANSSAneg"
+nondimensional = true
+
+
+struct solution
+{
+    prefix             = "./sol_MG"
+    title              = "naca0012 case" 
+
+    cout               = true
+    cout_ticks         = 1
+
+    write_ticks            = 20
+    save_initial_states    = false
+    save_initial_gradients = false
+    save_initial_statedots = false
+    save_mesh              = false
+    save_states            = false
+    save_gradients         = false
+    save_statedots         = false
+    exact_statedots        = false
+    create_tec             = false
+    tec_format             = "FEpoint"
+
+}
+
+
+struct time
+{
+    start_time         = 0.
+    stop_time          = 50
+    stop_tick          = inf
+
+    #solver             = "LSERK3"
+    #cfl_advection      = 0.5
+    #cfl_diffusion      = 0.2
+    #residual_threshold = 1e-5
+
+    solver              = "steady_state_implicit_Euler"
+    cfl_advection       = [10, 1e7, 1.0, 1.2, 1]  # [initial value, max value, SER exponent, max multiplication rate, min value]
+    cfl_diffusion       = [10, 1e7, 1.0, 1.2, 1]
+    residual_threshold  = 1e-6
+
+    #sample_time        = 1e-4  # alternative to specifying the cfl numbers
+
+    use_imex_method = false  # imex method (only valid in RANS-SA)
+
+}
+
+
+struct initial_condition
+{
+    type = "freestream"   # "freestream" || "static"
+    #direction = [1., 0., 0.267949192]
+
+    #type = "restart"
+    #states_filename = "./aoa0/sol_p4_1/states.bdat"
+    #mesh_filename = "./aoa0/sol_p4_1/mesh.bdat"
+
+}
+
+
+struct spatial
+{
+    node_mode = "GLobatto"
+    polydeg   = 4
+
+    DG_method        = "splitform"
+    gradient_method  = "weak"
+    splitform_method = "Pirozzoli"
+    Riemann_solver   = "Lax_Friedrichs"
+
+
+    struct pmultigrid
+    {
+        active = true
+        cycle_mode = "F"
+
+        min_polydeg = 1
+        polydeg_step = 1
+
+        presmoothing_fraction = 2.0 # 1.1
+        num_presmoothing_steps = 25
+        max_presmoothing_sweeps = 3
+
+        postsmoothing_fraction  = 2.0 # 1.1
+        num_postsmoothing_steps = 25
+        max_postsmoothing_sweeps = 3
+
+    }
+
+
+}
+
+
+struct numerical
+{
+    penalty_sigma0 = 0.1
+    artificial_viscosity_slope = 0.
+    artificial_viscosity_bias  = 0.
+
+    struct jacobian
+    {
+        numjac_dx0                         = 1e-8 # 1e-8 # 1e-12
+        numjac_finite_difference_formula   = "central"
+
+        linear_solver                      = "gmres"
+        preconditioner                     = "asm"
+        apply_linsolve_Knoll_trick         = false
+        min_linsolve_relative_tolerance    = 5e-6 #1e-6
+        max_linsolve_relative_tolerance    = 1e-2
+        update_linsolve_relative_tolerance = false
+        linsolve_absolute_tolerance        = 1e-13 #1e-10
+        max_linsolve_iters                 = 10000
+        linsolve_damping_factor            = 1.0
+    }
+
+}
+
+
+struct mesh
+{
+    filename = "../../naiveDG_meshes/naca/naca0012_f2_P2.mesh"
+    #filename = "../../naiveDG_meshes/naca/naca0012.polyhedral.mesh"
+
+    mesh2d   = true
+    dir2d    = 'z'
+
+}
+
+
+struct references # non-dimensionalization values
+{
+    length      = 1.
+    pressure    = 101325.
+    temperature = 300
+}
+
+struct freestream
+{
+    Mach            = 0.15
+    Reynolds        = 6e6
+    Prandtl         = 0.72
+    Froude          = inf
+    nu_tilde_factor = 3.
+
+}
+
+struct thermo
+{
+    type = "ideal_gas"
+
+    struct viscosity_law
+    {
+        type = "Sutherland"
+    }
+
+}
+
+struct source
+{
+    type = "zero"
+}
+
+
+struct boundary_conditions
+{
+    struct top { type               = "periodic"
+                 periodic_neighbour = "bottom" }
+
+    struct bottom { type               = "periodic"
+                    periodic_neighbour = "top" }
+
+    struct farfield
+    {
+        type = "sa_farfield_Riemann"
+        #aoa_deg = 15.0
+
+    }
+
+    struct outflow 
+    {
+        type = "sa_farfield_Riemann"
+        #aoa_deg = 15.0
+    }
+
+    struct airfoil { type = "adiabatic_wall" }
+
+    #struct midline { type = "symmetry" }
+
+}
+
+struct monitors
+{
+    struct total_force_over_airfoil
+    {
+        type = "surface"
+        surface_name = "airfoil"
+        property = "force"
+    }
+
+    struct pressure_force_over_airfoil
+    {
+        type = "surface"
+        surface_name = "airfoil"
+        property = "pressure_force"
+
+    }
+
+    struct viscous_force_over_airfoil
+    {
+        type = "surface"
+        surface_name = "airfoil"
+        property = "viscous_force"
+
+    }
+
+}
+

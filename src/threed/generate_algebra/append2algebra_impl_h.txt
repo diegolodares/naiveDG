@@ -1,0 +1,2338 @@
+    //
+    // Vector4d impl
+    //
+
+    constexpr Vector4d::Vector4d() : base_type{} {}
+
+    constexpr Vector4d::Vector4d(scalar m, scalar x, scalar y, scalar z) :
+             base_type{ m, x, y, z } {}
+
+    constexpr Vector4d::Vector4d(scalar val) :
+             base_type{ val, val, val, val } {}
+
+    constexpr_ Vector4d::Vector4d(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr_ Vector4d& Vector4d::normalize()
+    {
+        return *this /= safe_norm();
+    }
+
+    constexpr_ Vector4d& Vector4d::norm(scalar val)
+    {
+        if (norm() > eps) {
+            return normalize() *= val; 
+        }
+        else {
+            (*this)[0] = val;
+            return *this;
+        }
+    }
+
+    constexpr_ scalar Vector4d::norm() const
+    {
+        return std::sqrt((*this)[0] * (*this)[0] + 
+                         (*this)[1] * (*this)[1] + 
+                         (*this)[2] * (*this)[2] + 
+                         (*this)[3] * (*this)[3]);
+    }
+
+    constexpr_ scalar Vector4d::safe_norm(scalar tol) const
+    {
+        return std::max(norm(), std::abs(tol));
+    }
+
+    constexpr Vector4d Vector4d::zeros()
+    {
+        return Vector4d{};
+    }
+
+    constexpr Vector4d Vector4d::ones()
+    {
+        return Vector4d{ static_cast<scalar>(1.) };
+    }
+
+    future_constexpr_ Vector4d& Vector4d::operator+=(const Vector4d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector4d& Vector4d::operator-=(const Vector4d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector4d& Vector4d::operator*=(const Vector4d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::multiplies<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector4d& Vector4d::operator/=(const Vector4d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::divides<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector4d& Vector4d::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Vector4d& Vector4d::operator+=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector4d& Vector4d::operator-=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector4d& Vector4d::operator*=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector4d& Vector4d::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&v_i : *this) {
+            v_i *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector4d& Vector4d::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    constexpr_ Vector4d normalize(Vector4d arg)
+    {
+        return arg.normalize();
+    }
+
+    constexpr_ scalar norm(const Vector4d &arg)
+    {
+        return arg.norm();
+    }
+
+    constexpr scalar dot(const Vector4d &lhs, const Vector4d &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3];
+    }
+
+    constexpr_ Vector4d sqrt(const Vector4d &arg)
+    {
+        return Vector4d{ std::sqrt(arg[0]), 
+                         std::sqrt(arg[1]), 
+                         std::sqrt(arg[2]), 
+                         std::sqrt(arg[3]) };
+    }
+
+    constexpr_ Vector4d abs(const Vector4d &arg)
+    {
+        return Vector4d{ std::abs(arg[0]), 
+                         std::abs(arg[1]), 
+                         std::abs(arg[2]), 
+                         std::abs(arg[3]) };
+    }
+
+    constexpr Vector4d operator+(const Vector4d &lhs, const Vector4d &rhs)
+    {
+        return Vector4d{ lhs[0] + rhs[0], 
+                         lhs[1] + rhs[1], 
+                         lhs[2] + rhs[2], 
+                         lhs[3] + rhs[3] };
+    }
+
+    constexpr Vector4d operator-(const Vector4d &rhs)
+    {
+        return Vector4d{ -rhs[0], 
+                         -rhs[1], 
+                         -rhs[2], 
+                         -rhs[3] };
+    }
+
+    constexpr Vector4d operator-(const Vector4d &lhs, const Vector4d &rhs)
+    {
+        return Vector4d{ lhs[0] - rhs[0], 
+                         lhs[1] - rhs[1], 
+                         lhs[2] - rhs[2], 
+                         lhs[3] - rhs[3] };
+    }
+
+    constexpr Vector4d operator*(const Vector4d &lhs, const Vector4d &rhs)
+    {
+        return Vector4d{ lhs[0] * rhs[0], 
+                         lhs[1] * rhs[1], 
+                         lhs[2] * rhs[2], 
+                         lhs[3] * rhs[3] };
+    }
+
+    constexpr Vector4d operator/(const Vector4d &lhs, const Vector4d &rhs)
+    {
+        return Vector4d{ lhs[0] / rhs[0], 
+                         lhs[1] / rhs[1], 
+                         lhs[2] / rhs[2], 
+                         lhs[3] / rhs[3] };
+    }
+
+    constexpr Vector4d operator+(const Vector4d &lhs, scalar val)
+    {
+        return Vector4d{ lhs[0] + val, 
+                         lhs[1] + val, 
+                         lhs[2] + val, 
+                         lhs[3] + val };
+    }
+
+    constexpr Vector4d operator+(scalar val, const Vector4d &rhs)
+    {
+        return Vector4d{ val + rhs[0], 
+                         val + rhs[1], 
+                         val + rhs[2], 
+                         val + rhs[3] };
+    }
+
+    constexpr Vector4d operator-(const Vector4d &lhs, scalar val)
+    {
+        return Vector4d{ lhs[0] - val, 
+                         lhs[1] - val, 
+                         lhs[2] - val, 
+                         lhs[3] - val };
+    }
+
+    constexpr Vector4d operator-(scalar val, const Vector4d &rhs)
+    {
+        return Vector4d{ val - rhs[0], 
+                         val - rhs[1], 
+                         val - rhs[2], 
+                         val - rhs[3] };
+    }
+
+    constexpr Vector4d operator*(const Vector4d &lhs, scalar val)
+    {
+        return Vector4d{ lhs[0] * val, 
+                         lhs[1] * val, 
+                         lhs[2] * val, 
+                         lhs[3] * val };
+    }
+
+    constexpr Vector4d operator*(scalar val, const Vector4d &rhs)
+    {
+        return Vector4d{ val * rhs[0], 
+                         val * rhs[1], 
+                         val * rhs[2], 
+                         val * rhs[3] };
+    }
+
+    constexpr_ Vector4d operator/(const Vector4d &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Vector4d{ lhs[0] * invval, 
+                         lhs[1] * invval, 
+                         lhs[2] * invval, 
+                         lhs[3] * invval };
+    }
+
+    constexpr Vector4d operator/(scalar val, const Vector4d &rhs)
+    {
+        return Vector4d{ val / rhs[0], 
+                         val / rhs[1], 
+                         val / rhs[2], 
+                         val / rhs[3] };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Vector4d &rhs)
+    {
+        os << rhs.m() << ' ' << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z();
+        return os;
+    }
+
+
+    //
+    // Matrix4x3 impl
+    //
+
+    constexpr Matrix4x3::Matrix4x3() : base_type{} {}
+
+    constexpr Matrix4x3::Matrix4x3(scalar m1, scalar m2, scalar m3,
+                                      scalar x1, scalar x2, scalar x3,
+                                      scalar y1, scalar y2, scalar y3,
+                                      scalar z1, scalar z2, scalar z3) :
+             base_type{ m1, x1, y1, z1,
+                        m2, x2, y2, z2,
+                        m3, x3, y3, z3 } {}
+
+    constexpr Matrix4x3::Matrix4x3(scalar val) :
+             base_type{ val, val, val, val,
+                        val, val, val, val,
+                        val, val, val, val } {}
+
+    constexpr_ Matrix4x3::Matrix4x3(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Matrix4x3 Matrix4x3::zeros()
+    {
+        return Matrix4x3{};
+    }
+
+    constexpr Matrix4x3 Matrix4x3::ones()
+    {
+        return Matrix4x3{ static_cast<scalar>(1.) };
+    }
+
+    constexpr const scalar& Matrix4x3::operator()(std::size_t i, std::size_t j) const
+    {
+        return operator[](i + 4u * j);
+    }
+
+    constexpr_ scalar& Matrix4x3::operator()(std::size_t i, std::size_t j)
+    {
+        return operator[](i + 4u * j);
+    }
+
+    future_constexpr_ Matrix4x3& Matrix4x3::operator+=(const Matrix4x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix4x3& Matrix4x3::operator-=(const Matrix4x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix4x3& Matrix4x3::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Matrix4x3& Matrix4x3::operator+=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix4x3& Matrix4x3::operator-=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix4x3& Matrix4x3::operator*=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix4x3& Matrix4x3::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&m_ij : *this) {
+            m_ij *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix4x3& Matrix4x3::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    future_constexpr_ scalar sumsqr(const Matrix4x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + arg_ij * arg_ij; });
+    }
+
+    future_constexpr_ scalar sumabs(const Matrix4x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + std::abs(arg_ij); });
+    }
+
+    constexpr scalar dot(const Matrix4x3 &lhs, const Matrix4x3 &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5] + 
+               lhs[6] * rhs[6] + 
+               lhs[7] * rhs[7] + 
+               lhs[8] * rhs[8] + 
+               lhs[9] * rhs[9] + 
+               lhs[10] * rhs[10] + 
+               lhs[11] * rhs[11];
+    }
+
+    constexpr_ Matrix4x3 sqrt(const Matrix4x3 &arg)
+    {
+        return Matrix4x3{ std::sqrt(arg[0]), std::sqrt(arg[4]), std::sqrt(arg[8]), 
+                          std::sqrt(arg[1]), std::sqrt(arg[5]), std::sqrt(arg[9]), 
+                          std::sqrt(arg[2]), std::sqrt(arg[6]), std::sqrt(arg[10]), 
+                          std::sqrt(arg[3]), std::sqrt(arg[7]), std::sqrt(arg[11]) };
+    }
+
+    constexpr_ Matrix4x3 abs(const Matrix4x3 &arg)
+    {
+        return Matrix4x3{ std::abs(arg[0]), std::abs(arg[4]), std::abs(arg[8]), 
+                          std::abs(arg[1]), std::abs(arg[5]), std::abs(arg[9]), 
+                          std::abs(arg[2]), std::abs(arg[6]), std::abs(arg[10]), 
+                          std::abs(arg[3]), std::abs(arg[7]), std::abs(arg[11]) };
+    }
+
+    constexpr Matrix4x3 operator+(const Matrix4x3 &lhs, const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ lhs[0] + rhs[0], lhs[4] + rhs[4], lhs[8] + rhs[8], 
+                          lhs[1] + rhs[1], lhs[5] + rhs[5], lhs[9] + rhs[9], 
+                          lhs[2] + rhs[2], lhs[6] + rhs[6], lhs[10] + rhs[10], 
+                          lhs[3] + rhs[3], lhs[7] + rhs[7], lhs[11] + rhs[11] };
+    }
+
+    constexpr Matrix4x3 operator-(const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ -rhs[0], -rhs[4], -rhs[8], 
+                          -rhs[1], -rhs[5], -rhs[9], 
+                          -rhs[2], -rhs[6], -rhs[10], 
+                          -rhs[3], -rhs[7], -rhs[11] };
+    }
+
+    constexpr Matrix4x3 operator-(const Matrix4x3 &lhs, const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ lhs[0] - rhs[0], lhs[4] - rhs[4], lhs[8] - rhs[8], 
+                          lhs[1] - rhs[1], lhs[5] - rhs[5], lhs[9] - rhs[9], 
+                          lhs[2] - rhs[2], lhs[6] - rhs[6], lhs[10] - rhs[10], 
+                          lhs[3] - rhs[3], lhs[7] - rhs[7], lhs[11] - rhs[11] };
+    }
+
+    constexpr Matrix4x3 operator+(const Matrix4x3 &lhs, scalar val)
+    {
+        return Matrix4x3{ lhs[0] + val, lhs[4] + val, lhs[8] + val, 
+                          lhs[1] + val, lhs[5] + val, lhs[9] + val, 
+                          lhs[2] + val, lhs[6] + val, lhs[10] + val, 
+                          lhs[3] + val, lhs[7] + val, lhs[11] + val };
+    }
+
+    constexpr Matrix4x3 operator+(scalar val, const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ val + rhs[0], val + rhs[4], val + rhs[8], 
+                          val + rhs[1], val + rhs[5], val + rhs[9], 
+                          val + rhs[2], val + rhs[6], val + rhs[10], 
+                          val + rhs[3], val + rhs[7], val + rhs[11] };
+    }
+
+    constexpr Matrix4x3 operator-(const Matrix4x3 &lhs, scalar val)
+    {
+        return Matrix4x3{ lhs[0] - val, lhs[4] - val, lhs[8] - val, 
+                          lhs[1] - val, lhs[5] - val, lhs[9] - val, 
+                          lhs[2] - val, lhs[6] - val, lhs[10] - val, 
+                          lhs[3] - val, lhs[7] - val, lhs[11] - val };
+    }
+
+    constexpr Matrix4x3 operator-(scalar val, const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ val - rhs[0], val - rhs[4], val - rhs[8], 
+                          val - rhs[1], val - rhs[5], val - rhs[9], 
+                          val - rhs[2], val - rhs[6], val - rhs[10], 
+                          val - rhs[3], val - rhs[7], val - rhs[11] };
+    }
+
+    constexpr Matrix4x3 operator*(const Matrix4x3 &lhs, scalar val)
+    {
+        return Matrix4x3{ lhs[0] * val, lhs[4] * val, lhs[8] * val, 
+                          lhs[1] * val, lhs[5] * val, lhs[9] * val, 
+                          lhs[2] * val, lhs[6] * val, lhs[10] * val, 
+                          lhs[3] * val, lhs[7] * val, lhs[11] * val };
+    }
+
+    constexpr Matrix4x3 operator*(scalar val, const Matrix4x3 &rhs)
+    {
+        return Matrix4x3{ val * rhs[0], val * rhs[4], val * rhs[8], 
+                          val * rhs[1], val * rhs[5], val * rhs[9], 
+                          val * rhs[2], val * rhs[6], val * rhs[10], 
+                          val * rhs[3], val * rhs[7], val * rhs[11] };
+    }
+
+    constexpr_ Matrix4x3 operator/(const Matrix4x3 &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Matrix4x3{ lhs[0] * invval, lhs[4] * invval, lhs[8] * invval, 
+                          lhs[1] * invval, lhs[5] * invval, lhs[9] * invval, 
+                          lhs[2] * invval, lhs[6] * invval, lhs[10] * invval, 
+                          lhs[3] * invval, lhs[7] * invval, lhs[11] * invval };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Matrix4x3 &rhs)
+    {
+        os << rhs.m1() << ' ' << rhs.m2() << ' ' << rhs.m3() << '\n' 
+           << rhs.x1() << ' ' << rhs.x2() << ' ' << rhs.x3() << '\n' 
+           << rhs.y1() << ' ' << rhs.y2() << ' ' << rhs.y3() << '\n' 
+           << rhs.z1() << ' ' << rhs.z2() << ' ' << rhs.z3();
+        return os;
+    }
+
+    constexpr Vector4d operator*(const Matrix4x3 &lhs, const Vector3d &rhs)
+    {
+        return Vector4d{ lhs[0] * rhs[0] + lhs[4] * rhs[1] + lhs[8] * rhs[2], 
+                         lhs[1] * rhs[0] + lhs[5] * rhs[1] + lhs[9] * rhs[2], 
+                         lhs[2] * rhs[0] + lhs[6] * rhs[1] + lhs[10] * rhs[2], 
+                         lhs[3] * rhs[0] + lhs[7] * rhs[1] + lhs[11] * rhs[2] };
+    }
+
+    constexpr Matrix4x3 outer(const Vector4d &lhs, const Vector3d &rhs)
+    {
+        return Matrix4x3{ lhs[0] * rhs[0], lhs[0] * rhs[1], lhs[0] * rhs[2], 
+                          lhs[1] * rhs[0], lhs[1] * rhs[1], lhs[1] * rhs[2], 
+                          lhs[2] * rhs[0], lhs[2] * rhs[1], lhs[2] * rhs[2], 
+                          lhs[3] * rhs[0], lhs[3] * rhs[1], lhs[3] * rhs[2] };
+    }
+
+
+    //
+    // Vector5d impl
+    //
+
+    constexpr Vector5d::Vector5d() : base_type{} {}
+
+    constexpr Vector5d::Vector5d(scalar r, scalar m, scalar x, scalar y, scalar z) :
+             base_type{ r, m, x, y, z } {}
+
+    constexpr Vector5d::Vector5d(scalar val) :
+             base_type{ val, val, val, val, val } {}
+
+    constexpr_ Vector5d::Vector5d(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr_ Vector5d& Vector5d::normalize()
+    {
+        return *this /= safe_norm();
+    }
+
+    constexpr_ Vector5d& Vector5d::norm(scalar val)
+    {
+        if (norm() > eps) {
+            return normalize() *= val; 
+        }
+        else {
+            (*this)[0] = val;
+            return *this;
+        }
+    }
+
+    constexpr_ scalar Vector5d::norm() const
+    {
+        return std::sqrt((*this)[0] * (*this)[0] + 
+                         (*this)[1] * (*this)[1] + 
+                         (*this)[2] * (*this)[2] + 
+                         (*this)[3] * (*this)[3] + 
+                         (*this)[4] * (*this)[4]);
+    }
+
+    constexpr_ scalar Vector5d::safe_norm(scalar tol) const
+    {
+        return std::max(norm(), std::abs(tol));
+    }
+
+    constexpr Vector5d Vector5d::zeros()
+    {
+        return Vector5d{};
+    }
+
+    constexpr Vector5d Vector5d::ones()
+    {
+        return Vector5d{ static_cast<scalar>(1.) };
+    }
+
+    future_constexpr_ Vector5d& Vector5d::operator+=(const Vector5d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector5d& Vector5d::operator-=(const Vector5d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector5d& Vector5d::operator*=(const Vector5d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::multiplies<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector5d& Vector5d::operator/=(const Vector5d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::divides<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector5d& Vector5d::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Vector5d& Vector5d::operator+=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector5d& Vector5d::operator-=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector5d& Vector5d::operator*=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector5d& Vector5d::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&v_i : *this) {
+            v_i *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector5d& Vector5d::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    constexpr_ Vector5d normalize(Vector5d arg)
+    {
+        return arg.normalize();
+    }
+
+    constexpr_ scalar norm(const Vector5d &arg)
+    {
+        return arg.norm();
+    }
+
+    constexpr scalar dot(const Vector5d &lhs, const Vector5d &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4];
+    }
+
+    constexpr_ Vector5d sqrt(const Vector5d &arg)
+    {
+        return Vector5d{ std::sqrt(arg[0]), 
+                         std::sqrt(arg[1]), 
+                         std::sqrt(arg[2]), 
+                         std::sqrt(arg[3]), 
+                         std::sqrt(arg[4]) };
+    }
+
+    constexpr_ Vector5d abs(const Vector5d &arg)
+    {
+        return Vector5d{ std::abs(arg[0]), 
+                         std::abs(arg[1]), 
+                         std::abs(arg[2]), 
+                         std::abs(arg[3]), 
+                         std::abs(arg[4]) };
+    }
+
+    constexpr Vector5d operator+(const Vector5d &lhs, const Vector5d &rhs)
+    {
+        return Vector5d{ lhs[0] + rhs[0], 
+                         lhs[1] + rhs[1], 
+                         lhs[2] + rhs[2], 
+                         lhs[3] + rhs[3], 
+                         lhs[4] + rhs[4] };
+    }
+
+    constexpr Vector5d operator-(const Vector5d &rhs)
+    {
+        return Vector5d{ -rhs[0], 
+                         -rhs[1], 
+                         -rhs[2], 
+                         -rhs[3], 
+                         -rhs[4] };
+    }
+
+    constexpr Vector5d operator-(const Vector5d &lhs, const Vector5d &rhs)
+    {
+        return Vector5d{ lhs[0] - rhs[0], 
+                         lhs[1] - rhs[1], 
+                         lhs[2] - rhs[2], 
+                         lhs[3] - rhs[3], 
+                         lhs[4] - rhs[4] };
+    }
+
+    constexpr Vector5d operator*(const Vector5d &lhs, const Vector5d &rhs)
+    {
+        return Vector5d{ lhs[0] * rhs[0], 
+                         lhs[1] * rhs[1], 
+                         lhs[2] * rhs[2], 
+                         lhs[3] * rhs[3], 
+                         lhs[4] * rhs[4] };
+    }
+
+    constexpr Vector5d operator/(const Vector5d &lhs, const Vector5d &rhs)
+    {
+        return Vector5d{ lhs[0] / rhs[0], 
+                         lhs[1] / rhs[1], 
+                         lhs[2] / rhs[2], 
+                         lhs[3] / rhs[3], 
+                         lhs[4] / rhs[4] };
+    }
+
+    constexpr Vector5d operator+(const Vector5d &lhs, scalar val)
+    {
+        return Vector5d{ lhs[0] + val, 
+                         lhs[1] + val, 
+                         lhs[2] + val, 
+                         lhs[3] + val, 
+                         lhs[4] + val };
+    }
+
+    constexpr Vector5d operator+(scalar val, const Vector5d &rhs)
+    {
+        return Vector5d{ val + rhs[0], 
+                         val + rhs[1], 
+                         val + rhs[2], 
+                         val + rhs[3], 
+                         val + rhs[4] };
+    }
+
+    constexpr Vector5d operator-(const Vector5d &lhs, scalar val)
+    {
+        return Vector5d{ lhs[0] - val, 
+                         lhs[1] - val, 
+                         lhs[2] - val, 
+                         lhs[3] - val, 
+                         lhs[4] - val };
+    }
+
+    constexpr Vector5d operator-(scalar val, const Vector5d &rhs)
+    {
+        return Vector5d{ val - rhs[0], 
+                         val - rhs[1], 
+                         val - rhs[2], 
+                         val - rhs[3], 
+                         val - rhs[4] };
+    }
+
+    constexpr Vector5d operator*(const Vector5d &lhs, scalar val)
+    {
+        return Vector5d{ lhs[0] * val, 
+                         lhs[1] * val, 
+                         lhs[2] * val, 
+                         lhs[3] * val, 
+                         lhs[4] * val };
+    }
+
+    constexpr Vector5d operator*(scalar val, const Vector5d &rhs)
+    {
+        return Vector5d{ val * rhs[0], 
+                         val * rhs[1], 
+                         val * rhs[2], 
+                         val * rhs[3], 
+                         val * rhs[4] };
+    }
+
+    constexpr_ Vector5d operator/(const Vector5d &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Vector5d{ lhs[0] * invval, 
+                         lhs[1] * invval, 
+                         lhs[2] * invval, 
+                         lhs[3] * invval, 
+                         lhs[4] * invval };
+    }
+
+    constexpr Vector5d operator/(scalar val, const Vector5d &rhs)
+    {
+        return Vector5d{ val / rhs[0], 
+                         val / rhs[1], 
+                         val / rhs[2], 
+                         val / rhs[3], 
+                         val / rhs[4] };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Vector5d &rhs)
+    {
+        os << rhs.r() << ' ' << rhs.m() << ' ' << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z();
+        return os;
+    }
+
+
+    //
+    // Matrix5x3 impl
+    //
+
+    constexpr Matrix5x3::Matrix5x3() : base_type{} {}
+
+    constexpr Matrix5x3::Matrix5x3(scalar r1, scalar r2, scalar r3,
+                                      scalar m1, scalar m2, scalar m3,
+                                      scalar x1, scalar x2, scalar x3,
+                                      scalar y1, scalar y2, scalar y3,
+                                      scalar z1, scalar z2, scalar z3) :
+             base_type{ r1, m1, x1, y1, z1,
+                        r2, m2, x2, y2, z2,
+                        r3, m3, x3, y3, z3 } {}
+
+    constexpr Matrix5x3::Matrix5x3(scalar val) :
+             base_type{ val, val, val, val, val,
+                        val, val, val, val, val,
+                        val, val, val, val, val } {}
+
+    constexpr_ Matrix5x3::Matrix5x3(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Matrix5x3 Matrix5x3::zeros()
+    {
+        return Matrix5x3{};
+    }
+
+    constexpr Matrix5x3 Matrix5x3::ones()
+    {
+        return Matrix5x3{ static_cast<scalar>(1.) };
+    }
+
+    constexpr const scalar& Matrix5x3::operator()(std::size_t i, std::size_t j) const
+    {
+        return operator[](i + 5u * j);
+    }
+
+    constexpr_ scalar& Matrix5x3::operator()(std::size_t i, std::size_t j)
+    {
+        return operator[](i + 5u * j);
+    }
+
+    future_constexpr_ Matrix5x3& Matrix5x3::operator+=(const Matrix5x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix5x3& Matrix5x3::operator-=(const Matrix5x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix5x3& Matrix5x3::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Matrix5x3& Matrix5x3::operator+=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix5x3& Matrix5x3::operator-=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix5x3& Matrix5x3::operator*=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix5x3& Matrix5x3::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&m_ij : *this) {
+            m_ij *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix5x3& Matrix5x3::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    future_constexpr_ scalar sumsqr(const Matrix5x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + arg_ij * arg_ij; });
+    }
+
+    future_constexpr_ scalar sumabs(const Matrix5x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + std::abs(arg_ij); });
+    }
+
+    constexpr scalar dot(const Matrix5x3 &lhs, const Matrix5x3 &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5] + 
+               lhs[6] * rhs[6] + 
+               lhs[7] * rhs[7] + 
+               lhs[8] * rhs[8] + 
+               lhs[9] * rhs[9] + 
+               lhs[10] * rhs[10] + 
+               lhs[11] * rhs[11] + 
+               lhs[12] * rhs[12] + 
+               lhs[13] * rhs[13] + 
+               lhs[14] * rhs[14];
+    }
+
+    constexpr_ Matrix5x3 sqrt(const Matrix5x3 &arg)
+    {
+        return Matrix5x3{ std::sqrt(arg[0]), std::sqrt(arg[5]), std::sqrt(arg[10]), 
+                          std::sqrt(arg[1]), std::sqrt(arg[6]), std::sqrt(arg[11]), 
+                          std::sqrt(arg[2]), std::sqrt(arg[7]), std::sqrt(arg[12]), 
+                          std::sqrt(arg[3]), std::sqrt(arg[8]), std::sqrt(arg[13]), 
+                          std::sqrt(arg[4]), std::sqrt(arg[9]), std::sqrt(arg[14]) };
+    }
+
+    constexpr_ Matrix5x3 abs(const Matrix5x3 &arg)
+    {
+        return Matrix5x3{ std::abs(arg[0]), std::abs(arg[5]), std::abs(arg[10]), 
+                          std::abs(arg[1]), std::abs(arg[6]), std::abs(arg[11]), 
+                          std::abs(arg[2]), std::abs(arg[7]), std::abs(arg[12]), 
+                          std::abs(arg[3]), std::abs(arg[8]), std::abs(arg[13]), 
+                          std::abs(arg[4]), std::abs(arg[9]), std::abs(arg[14]) };
+    }
+
+    constexpr Matrix5x3 operator+(const Matrix5x3 &lhs, const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ lhs[0] + rhs[0], lhs[5] + rhs[5], lhs[10] + rhs[10], 
+                          lhs[1] + rhs[1], lhs[6] + rhs[6], lhs[11] + rhs[11], 
+                          lhs[2] + rhs[2], lhs[7] + rhs[7], lhs[12] + rhs[12], 
+                          lhs[3] + rhs[3], lhs[8] + rhs[8], lhs[13] + rhs[13], 
+                          lhs[4] + rhs[4], lhs[9] + rhs[9], lhs[14] + rhs[14] };
+    }
+
+    constexpr Matrix5x3 operator-(const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ -rhs[0], -rhs[5], -rhs[10], 
+                          -rhs[1], -rhs[6], -rhs[11], 
+                          -rhs[2], -rhs[7], -rhs[12], 
+                          -rhs[3], -rhs[8], -rhs[13], 
+                          -rhs[4], -rhs[9], -rhs[14] };
+    }
+
+    constexpr Matrix5x3 operator-(const Matrix5x3 &lhs, const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ lhs[0] - rhs[0], lhs[5] - rhs[5], lhs[10] - rhs[10], 
+                          lhs[1] - rhs[1], lhs[6] - rhs[6], lhs[11] - rhs[11], 
+                          lhs[2] - rhs[2], lhs[7] - rhs[7], lhs[12] - rhs[12], 
+                          lhs[3] - rhs[3], lhs[8] - rhs[8], lhs[13] - rhs[13], 
+                          lhs[4] - rhs[4], lhs[9] - rhs[9], lhs[14] - rhs[14] };
+    }
+
+    constexpr Matrix5x3 operator+(const Matrix5x3 &lhs, scalar val)
+    {
+        return Matrix5x3{ lhs[0] + val, lhs[5] + val, lhs[10] + val, 
+                          lhs[1] + val, lhs[6] + val, lhs[11] + val, 
+                          lhs[2] + val, lhs[7] + val, lhs[12] + val, 
+                          lhs[3] + val, lhs[8] + val, lhs[13] + val, 
+                          lhs[4] + val, lhs[9] + val, lhs[14] + val };
+    }
+
+    constexpr Matrix5x3 operator+(scalar val, const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ val + rhs[0], val + rhs[5], val + rhs[10], 
+                          val + rhs[1], val + rhs[6], val + rhs[11], 
+                          val + rhs[2], val + rhs[7], val + rhs[12], 
+                          val + rhs[3], val + rhs[8], val + rhs[13], 
+                          val + rhs[4], val + rhs[9], val + rhs[14] };
+    }
+
+    constexpr Matrix5x3 operator-(const Matrix5x3 &lhs, scalar val)
+    {
+        return Matrix5x3{ lhs[0] - val, lhs[5] - val, lhs[10] - val, 
+                          lhs[1] - val, lhs[6] - val, lhs[11] - val, 
+                          lhs[2] - val, lhs[7] - val, lhs[12] - val, 
+                          lhs[3] - val, lhs[8] - val, lhs[13] - val, 
+                          lhs[4] - val, lhs[9] - val, lhs[14] - val };
+    }
+
+    constexpr Matrix5x3 operator-(scalar val, const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ val - rhs[0], val - rhs[5], val - rhs[10], 
+                          val - rhs[1], val - rhs[6], val - rhs[11], 
+                          val - rhs[2], val - rhs[7], val - rhs[12], 
+                          val - rhs[3], val - rhs[8], val - rhs[13], 
+                          val - rhs[4], val - rhs[9], val - rhs[14] };
+    }
+
+    constexpr Matrix5x3 operator*(const Matrix5x3 &lhs, scalar val)
+    {
+        return Matrix5x3{ lhs[0] * val, lhs[5] * val, lhs[10] * val, 
+                          lhs[1] * val, lhs[6] * val, lhs[11] * val, 
+                          lhs[2] * val, lhs[7] * val, lhs[12] * val, 
+                          lhs[3] * val, lhs[8] * val, lhs[13] * val, 
+                          lhs[4] * val, lhs[9] * val, lhs[14] * val };
+    }
+
+    constexpr Matrix5x3 operator*(scalar val, const Matrix5x3 &rhs)
+    {
+        return Matrix5x3{ val * rhs[0], val * rhs[5], val * rhs[10], 
+                          val * rhs[1], val * rhs[6], val * rhs[11], 
+                          val * rhs[2], val * rhs[7], val * rhs[12], 
+                          val * rhs[3], val * rhs[8], val * rhs[13], 
+                          val * rhs[4], val * rhs[9], val * rhs[14] };
+    }
+
+    constexpr_ Matrix5x3 operator/(const Matrix5x3 &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Matrix5x3{ lhs[0] * invval, lhs[5] * invval, lhs[10] * invval, 
+                          lhs[1] * invval, lhs[6] * invval, lhs[11] * invval, 
+                          lhs[2] * invval, lhs[7] * invval, lhs[12] * invval, 
+                          lhs[3] * invval, lhs[8] * invval, lhs[13] * invval, 
+                          lhs[4] * invval, lhs[9] * invval, lhs[14] * invval };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Matrix5x3 &rhs)
+    {
+        os << rhs.r1() << ' ' << rhs.r2() << ' ' << rhs.r3() << '\n' 
+           << rhs.m1() << ' ' << rhs.m2() << ' ' << rhs.m3() << '\n' 
+           << rhs.x1() << ' ' << rhs.x2() << ' ' << rhs.x3() << '\n' 
+           << rhs.y1() << ' ' << rhs.y2() << ' ' << rhs.y3() << '\n' 
+           << rhs.z1() << ' ' << rhs.z2() << ' ' << rhs.z3();
+        return os;
+    }
+
+    constexpr Vector5d operator*(const Matrix5x3 &lhs, const Vector3d &rhs)
+    {
+        return Vector5d{ lhs[0] * rhs[0] + lhs[5] * rhs[1] + lhs[10] * rhs[2], 
+                         lhs[1] * rhs[0] + lhs[6] * rhs[1] + lhs[11] * rhs[2], 
+                         lhs[2] * rhs[0] + lhs[7] * rhs[1] + lhs[12] * rhs[2], 
+                         lhs[3] * rhs[0] + lhs[8] * rhs[1] + lhs[13] * rhs[2], 
+                         lhs[4] * rhs[0] + lhs[9] * rhs[1] + lhs[14] * rhs[2] };
+    }
+
+    constexpr Matrix5x3 outer(const Vector5d &lhs, const Vector3d &rhs)
+    {
+        return Matrix5x3{ lhs[0] * rhs[0], lhs[0] * rhs[1], lhs[0] * rhs[2], 
+                          lhs[1] * rhs[0], lhs[1] * rhs[1], lhs[1] * rhs[2], 
+                          lhs[2] * rhs[0], lhs[2] * rhs[1], lhs[2] * rhs[2], 
+                          lhs[3] * rhs[0], lhs[3] * rhs[1], lhs[3] * rhs[2], 
+                          lhs[4] * rhs[0], lhs[4] * rhs[1], lhs[4] * rhs[2] };
+    }
+
+
+    //
+    // Vector6d impl
+    //
+
+    constexpr Vector6d::Vector6d() : base_type{} {}
+
+    constexpr Vector6d::Vector6d(scalar q, scalar r, scalar m, scalar x, scalar y, scalar z) :
+             base_type{ q, r, m, x, y, z } {}
+
+    constexpr Vector6d::Vector6d(scalar val) :
+             base_type{ val, val, val, val, val, val } {}
+
+    constexpr_ Vector6d::Vector6d(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Vector6d::Vector6d(const Vector5d &v,
+                                scalar z):
+             base_type{ v[0], v[1], v[2], v[3], v[4], z } {}
+
+    constexpr Vector6d::Vector6d(const Vector5d &v) : 
+             base_type{ v[0], v[1], v[2], v[3], v[4], 0. } {}
+
+    constexpr_ Vector6d& Vector6d::normalize()
+    {
+        return *this /= safe_norm();
+    }
+
+    constexpr_ Vector6d& Vector6d::norm(scalar val)
+    {
+        if (norm() > eps) {
+            return normalize() *= val; 
+        }
+        else {
+            (*this)[0] = val;
+            return *this;
+        }
+    }
+
+    constexpr_ scalar Vector6d::norm() const
+    {
+        return std::sqrt((*this)[0] * (*this)[0] + 
+                         (*this)[1] * (*this)[1] + 
+                         (*this)[2] * (*this)[2] + 
+                         (*this)[3] * (*this)[3] + 
+                         (*this)[4] * (*this)[4] + 
+                         (*this)[5] * (*this)[5]);
+    }
+
+    constexpr_ scalar Vector6d::safe_norm(scalar tol) const
+    {
+        return std::max(norm(), std::abs(tol));
+    }
+
+    constexpr Vector6d Vector6d::zeros()
+    {
+        return Vector6d{};
+    }
+
+    constexpr Vector6d Vector6d::ones()
+    {
+        return Vector6d{ static_cast<scalar>(1.) };
+    }
+
+    future_constexpr_ Vector6d& Vector6d::operator+=(const Vector6d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector6d& Vector6d::operator-=(const Vector6d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector6d& Vector6d::operator*=(const Vector6d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::multiplies<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector6d& Vector6d::operator/=(const Vector6d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::divides<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector6d& Vector6d::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Vector6d& Vector6d::operator+=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector6d& Vector6d::operator-=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector6d& Vector6d::operator*=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector6d& Vector6d::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&v_i : *this) {
+            v_i *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector6d& Vector6d::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    constexpr_ Vector6d normalize(Vector6d arg)
+    {
+        return arg.normalize();
+    }
+
+    constexpr_ scalar norm(const Vector6d &arg)
+    {
+        return arg.norm();
+    }
+
+    constexpr scalar dot(const Vector6d &lhs, const Vector6d &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5];
+    }
+
+    constexpr_ Vector6d sqrt(const Vector6d &arg)
+    {
+        return Vector6d{ std::sqrt(arg[0]), 
+                         std::sqrt(arg[1]), 
+                         std::sqrt(arg[2]), 
+                         std::sqrt(arg[3]), 
+                         std::sqrt(arg[4]), 
+                         std::sqrt(arg[5]) };
+    }
+
+    constexpr_ Vector6d abs(const Vector6d &arg)
+    {
+        return Vector6d{ std::abs(arg[0]), 
+                         std::abs(arg[1]), 
+                         std::abs(arg[2]), 
+                         std::abs(arg[3]), 
+                         std::abs(arg[4]), 
+                         std::abs(arg[5]) };
+    }
+
+    constexpr Vector6d operator+(const Vector6d &lhs, const Vector6d &rhs)
+    {
+        return Vector6d{ lhs[0] + rhs[0], 
+                         lhs[1] + rhs[1], 
+                         lhs[2] + rhs[2], 
+                         lhs[3] + rhs[3], 
+                         lhs[4] + rhs[4], 
+                         lhs[5] + rhs[5] };
+    }
+
+    constexpr Vector6d operator-(const Vector6d &rhs)
+    {
+        return Vector6d{ -rhs[0], 
+                         -rhs[1], 
+                         -rhs[2], 
+                         -rhs[3], 
+                         -rhs[4], 
+                         -rhs[5] };
+    }
+
+    constexpr Vector6d operator-(const Vector6d &lhs, const Vector6d &rhs)
+    {
+        return Vector6d{ lhs[0] - rhs[0], 
+                         lhs[1] - rhs[1], 
+                         lhs[2] - rhs[2], 
+                         lhs[3] - rhs[3], 
+                         lhs[4] - rhs[4], 
+                         lhs[5] - rhs[5] };
+    }
+
+    constexpr Vector6d operator*(const Vector6d &lhs, const Vector6d &rhs)
+    {
+        return Vector6d{ lhs[0] * rhs[0], 
+                         lhs[1] * rhs[1], 
+                         lhs[2] * rhs[2], 
+                         lhs[3] * rhs[3], 
+                         lhs[4] * rhs[4], 
+                         lhs[5] * rhs[5] };
+    }
+
+    constexpr Vector6d operator/(const Vector6d &lhs, const Vector6d &rhs)
+    {
+        return Vector6d{ lhs[0] / rhs[0], 
+                         lhs[1] / rhs[1], 
+                         lhs[2] / rhs[2], 
+                         lhs[3] / rhs[3], 
+                         lhs[4] / rhs[4], 
+                         lhs[5] / rhs[5] };
+    }
+
+    constexpr Vector6d operator+(const Vector6d &lhs, scalar val)
+    {
+        return Vector6d{ lhs[0] + val, 
+                         lhs[1] + val, 
+                         lhs[2] + val, 
+                         lhs[3] + val, 
+                         lhs[4] + val, 
+                         lhs[5] + val };
+    }
+
+    constexpr Vector6d operator+(scalar val, const Vector6d &rhs)
+    {
+        return Vector6d{ val + rhs[0], 
+                         val + rhs[1], 
+                         val + rhs[2], 
+                         val + rhs[3], 
+                         val + rhs[4], 
+                         val + rhs[5] };
+    }
+
+    constexpr Vector6d operator-(const Vector6d &lhs, scalar val)
+    {
+        return Vector6d{ lhs[0] - val, 
+                         lhs[1] - val, 
+                         lhs[2] - val, 
+                         lhs[3] - val, 
+                         lhs[4] - val, 
+                         lhs[5] - val };
+    }
+
+    constexpr Vector6d operator-(scalar val, const Vector6d &rhs)
+    {
+        return Vector6d{ val - rhs[0], 
+                         val - rhs[1], 
+                         val - rhs[2], 
+                         val - rhs[3], 
+                         val - rhs[4], 
+                         val - rhs[5] };
+    }
+
+    constexpr Vector6d operator*(const Vector6d &lhs, scalar val)
+    {
+        return Vector6d{ lhs[0] * val, 
+                         lhs[1] * val, 
+                         lhs[2] * val, 
+                         lhs[3] * val, 
+                         lhs[4] * val, 
+                         lhs[5] * val };
+    }
+
+    constexpr Vector6d operator*(scalar val, const Vector6d &rhs)
+    {
+        return Vector6d{ val * rhs[0], 
+                         val * rhs[1], 
+                         val * rhs[2], 
+                         val * rhs[3], 
+                         val * rhs[4], 
+                         val * rhs[5] };
+    }
+
+    constexpr_ Vector6d operator/(const Vector6d &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Vector6d{ lhs[0] * invval, 
+                         lhs[1] * invval, 
+                         lhs[2] * invval, 
+                         lhs[3] * invval, 
+                         lhs[4] * invval, 
+                         lhs[5] * invval };
+    }
+
+    constexpr Vector6d operator/(scalar val, const Vector6d &rhs)
+    {
+        return Vector6d{ val / rhs[0], 
+                         val / rhs[1], 
+                         val / rhs[2], 
+                         val / rhs[3], 
+                         val / rhs[4], 
+                         val / rhs[5] };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Vector6d &rhs)
+    {
+        os << rhs.q() << ' ' << rhs.r() << ' ' << rhs.m() << ' ' << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z();
+        return os;
+    }
+
+
+    //
+    // Matrix6x3 impl
+    //
+
+    constexpr Matrix6x3::Matrix6x3() : base_type{} {}
+
+    constexpr Matrix6x3::Matrix6x3(scalar q1, scalar q2, scalar q3,
+                                      scalar r1, scalar r2, scalar r3,
+                                      scalar m1, scalar m2, scalar m3,
+                                      scalar x1, scalar x2, scalar x3,
+                                      scalar y1, scalar y2, scalar y3,
+                                      scalar z1, scalar z2, scalar z3) :
+             base_type{ q1, r1, m1, x1, y1, z1,
+                        q2, r2, m2, x2, y2, z2,
+                        q3, r3, m3, x3, y3, z3 } {}
+
+    constexpr Matrix6x3::Matrix6x3(scalar val) :
+             base_type{ val, val, val, val, val, val,
+                        val, val, val, val, val, val,
+                        val, val, val, val, val, val } {}
+
+    constexpr_ Matrix6x3::Matrix6x3(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Matrix6x3::Matrix6x3(const Matrix5x3 &m,
+                                  scalar z1, scalar z2, scalar z3):
+             base_type{ m[0], m[1], m[2], m[3], m[4], z1,
+                        m[5], m[6], m[7], m[8], m[9], z2,
+                        m[10], m[11], m[12], m[13], m[14], z3 } {}
+
+    constexpr Matrix6x3::Matrix6x3(const Matrix5x3 &m) : 
+             base_type{ m[0], m[1], m[2], m[3], m[4], 0.,
+                        m[5], m[6], m[7], m[8], m[9], 0.,
+                        m[10], m[11], m[12], m[13], m[14], 0. } {}
+
+    constexpr Matrix6x3 Matrix6x3::zeros()
+    {
+        return Matrix6x3{};
+    }
+
+    constexpr Matrix6x3 Matrix6x3::ones()
+    {
+        return Matrix6x3{ static_cast<scalar>(1.) };
+    }
+
+    constexpr const scalar& Matrix6x3::operator()(std::size_t i, std::size_t j) const
+    {
+        return operator[](i + 6u * j);
+    }
+
+    constexpr_ scalar& Matrix6x3::operator()(std::size_t i, std::size_t j)
+    {
+        return operator[](i + 6u * j);
+    }
+
+    future_constexpr_ Matrix6x3& Matrix6x3::operator+=(const Matrix6x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix6x3& Matrix6x3::operator-=(const Matrix6x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix6x3& Matrix6x3::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Matrix6x3& Matrix6x3::operator+=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix6x3& Matrix6x3::operator-=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix6x3& Matrix6x3::operator*=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix6x3& Matrix6x3::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&m_ij : *this) {
+            m_ij *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix6x3& Matrix6x3::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    future_constexpr_ scalar sumsqr(const Matrix6x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + arg_ij * arg_ij; });
+    }
+
+    future_constexpr_ scalar sumabs(const Matrix6x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + std::abs(arg_ij); });
+    }
+
+    constexpr scalar dot(const Matrix6x3 &lhs, const Matrix6x3 &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5] + 
+               lhs[6] * rhs[6] + 
+               lhs[7] * rhs[7] + 
+               lhs[8] * rhs[8] + 
+               lhs[9] * rhs[9] + 
+               lhs[10] * rhs[10] + 
+               lhs[11] * rhs[11] + 
+               lhs[12] * rhs[12] + 
+               lhs[13] * rhs[13] + 
+               lhs[14] * rhs[14] + 
+               lhs[15] * rhs[15] + 
+               lhs[16] * rhs[16] + 
+               lhs[17] * rhs[17];
+    }
+
+    constexpr_ Matrix6x3 sqrt(const Matrix6x3 &arg)
+    {
+        return Matrix6x3{ std::sqrt(arg[0]), std::sqrt(arg[6]), std::sqrt(arg[12]), 
+                          std::sqrt(arg[1]), std::sqrt(arg[7]), std::sqrt(arg[13]), 
+                          std::sqrt(arg[2]), std::sqrt(arg[8]), std::sqrt(arg[14]), 
+                          std::sqrt(arg[3]), std::sqrt(arg[9]), std::sqrt(arg[15]), 
+                          std::sqrt(arg[4]), std::sqrt(arg[10]), std::sqrt(arg[16]), 
+                          std::sqrt(arg[5]), std::sqrt(arg[11]), std::sqrt(arg[17]) };
+    }
+
+    constexpr_ Matrix6x3 abs(const Matrix6x3 &arg)
+    {
+        return Matrix6x3{ std::abs(arg[0]), std::abs(arg[6]), std::abs(arg[12]), 
+                          std::abs(arg[1]), std::abs(arg[7]), std::abs(arg[13]), 
+                          std::abs(arg[2]), std::abs(arg[8]), std::abs(arg[14]), 
+                          std::abs(arg[3]), std::abs(arg[9]), std::abs(arg[15]), 
+                          std::abs(arg[4]), std::abs(arg[10]), std::abs(arg[16]), 
+                          std::abs(arg[5]), std::abs(arg[11]), std::abs(arg[17]) };
+    }
+
+    constexpr Matrix6x3 operator+(const Matrix6x3 &lhs, const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ lhs[0] + rhs[0], lhs[6] + rhs[6], lhs[12] + rhs[12], 
+                          lhs[1] + rhs[1], lhs[7] + rhs[7], lhs[13] + rhs[13], 
+                          lhs[2] + rhs[2], lhs[8] + rhs[8], lhs[14] + rhs[14], 
+                          lhs[3] + rhs[3], lhs[9] + rhs[9], lhs[15] + rhs[15], 
+                          lhs[4] + rhs[4], lhs[10] + rhs[10], lhs[16] + rhs[16], 
+                          lhs[5] + rhs[5], lhs[11] + rhs[11], lhs[17] + rhs[17] };
+    }
+
+    constexpr Matrix6x3 operator-(const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ -rhs[0], -rhs[6], -rhs[12], 
+                          -rhs[1], -rhs[7], -rhs[13], 
+                          -rhs[2], -rhs[8], -rhs[14], 
+                          -rhs[3], -rhs[9], -rhs[15], 
+                          -rhs[4], -rhs[10], -rhs[16], 
+                          -rhs[5], -rhs[11], -rhs[17] };
+    }
+
+    constexpr Matrix6x3 operator-(const Matrix6x3 &lhs, const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ lhs[0] - rhs[0], lhs[6] - rhs[6], lhs[12] - rhs[12], 
+                          lhs[1] - rhs[1], lhs[7] - rhs[7], lhs[13] - rhs[13], 
+                          lhs[2] - rhs[2], lhs[8] - rhs[8], lhs[14] - rhs[14], 
+                          lhs[3] - rhs[3], lhs[9] - rhs[9], lhs[15] - rhs[15], 
+                          lhs[4] - rhs[4], lhs[10] - rhs[10], lhs[16] - rhs[16], 
+                          lhs[5] - rhs[5], lhs[11] - rhs[11], lhs[17] - rhs[17] };
+    }
+
+    constexpr Matrix6x3 operator+(const Matrix6x3 &lhs, scalar val)
+    {
+        return Matrix6x3{ lhs[0] + val, lhs[6] + val, lhs[12] + val, 
+                          lhs[1] + val, lhs[7] + val, lhs[13] + val, 
+                          lhs[2] + val, lhs[8] + val, lhs[14] + val, 
+                          lhs[3] + val, lhs[9] + val, lhs[15] + val, 
+                          lhs[4] + val, lhs[10] + val, lhs[16] + val, 
+                          lhs[5] + val, lhs[11] + val, lhs[17] + val };
+    }
+
+    constexpr Matrix6x3 operator+(scalar val, const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ val + rhs[0], val + rhs[6], val + rhs[12], 
+                          val + rhs[1], val + rhs[7], val + rhs[13], 
+                          val + rhs[2], val + rhs[8], val + rhs[14], 
+                          val + rhs[3], val + rhs[9], val + rhs[15], 
+                          val + rhs[4], val + rhs[10], val + rhs[16], 
+                          val + rhs[5], val + rhs[11], val + rhs[17] };
+    }
+
+    constexpr Matrix6x3 operator-(const Matrix6x3 &lhs, scalar val)
+    {
+        return Matrix6x3{ lhs[0] - val, lhs[6] - val, lhs[12] - val, 
+                          lhs[1] - val, lhs[7] - val, lhs[13] - val, 
+                          lhs[2] - val, lhs[8] - val, lhs[14] - val, 
+                          lhs[3] - val, lhs[9] - val, lhs[15] - val, 
+                          lhs[4] - val, lhs[10] - val, lhs[16] - val, 
+                          lhs[5] - val, lhs[11] - val, lhs[17] - val };
+    }
+
+    constexpr Matrix6x3 operator-(scalar val, const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ val - rhs[0], val - rhs[6], val - rhs[12], 
+                          val - rhs[1], val - rhs[7], val - rhs[13], 
+                          val - rhs[2], val - rhs[8], val - rhs[14], 
+                          val - rhs[3], val - rhs[9], val - rhs[15], 
+                          val - rhs[4], val - rhs[10], val - rhs[16], 
+                          val - rhs[5], val - rhs[11], val - rhs[17] };
+    }
+
+    constexpr Matrix6x3 operator*(const Matrix6x3 &lhs, scalar val)
+    {
+        return Matrix6x3{ lhs[0] * val, lhs[6] * val, lhs[12] * val, 
+                          lhs[1] * val, lhs[7] * val, lhs[13] * val, 
+                          lhs[2] * val, lhs[8] * val, lhs[14] * val, 
+                          lhs[3] * val, lhs[9] * val, lhs[15] * val, 
+                          lhs[4] * val, lhs[10] * val, lhs[16] * val, 
+                          lhs[5] * val, lhs[11] * val, lhs[17] * val };
+    }
+
+    constexpr Matrix6x3 operator*(scalar val, const Matrix6x3 &rhs)
+    {
+        return Matrix6x3{ val * rhs[0], val * rhs[6], val * rhs[12], 
+                          val * rhs[1], val * rhs[7], val * rhs[13], 
+                          val * rhs[2], val * rhs[8], val * rhs[14], 
+                          val * rhs[3], val * rhs[9], val * rhs[15], 
+                          val * rhs[4], val * rhs[10], val * rhs[16], 
+                          val * rhs[5], val * rhs[11], val * rhs[17] };
+    }
+
+    constexpr_ Matrix6x3 operator/(const Matrix6x3 &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Matrix6x3{ lhs[0] * invval, lhs[6] * invval, lhs[12] * invval, 
+                          lhs[1] * invval, lhs[7] * invval, lhs[13] * invval, 
+                          lhs[2] * invval, lhs[8] * invval, lhs[14] * invval, 
+                          lhs[3] * invval, lhs[9] * invval, lhs[15] * invval, 
+                          lhs[4] * invval, lhs[10] * invval, lhs[16] * invval, 
+                          lhs[5] * invval, lhs[11] * invval, lhs[17] * invval };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Matrix6x3 &rhs)
+    {
+        os << rhs.q1() << ' ' << rhs.q2() << ' ' << rhs.q3() << '\n' 
+           << rhs.r1() << ' ' << rhs.r2() << ' ' << rhs.r3() << '\n' 
+           << rhs.m1() << ' ' << rhs.m2() << ' ' << rhs.m3() << '\n' 
+           << rhs.x1() << ' ' << rhs.x2() << ' ' << rhs.x3() << '\n' 
+           << rhs.y1() << ' ' << rhs.y2() << ' ' << rhs.y3() << '\n' 
+           << rhs.z1() << ' ' << rhs.z2() << ' ' << rhs.z3();
+        return os;
+    }
+
+    constexpr Vector6d operator*(const Matrix6x3 &lhs, const Vector3d &rhs)
+    {
+        return Vector6d{ lhs[0] * rhs[0] + lhs[6] * rhs[1] + lhs[12] * rhs[2], 
+                         lhs[1] * rhs[0] + lhs[7] * rhs[1] + lhs[13] * rhs[2], 
+                         lhs[2] * rhs[0] + lhs[8] * rhs[1] + lhs[14] * rhs[2], 
+                         lhs[3] * rhs[0] + lhs[9] * rhs[1] + lhs[15] * rhs[2], 
+                         lhs[4] * rhs[0] + lhs[10] * rhs[1] + lhs[16] * rhs[2], 
+                         lhs[5] * rhs[0] + lhs[11] * rhs[1] + lhs[17] * rhs[2] };
+    }
+
+    constexpr Matrix6x3 outer(const Vector6d &lhs, const Vector3d &rhs)
+    {
+        return Matrix6x3{ lhs[0] * rhs[0], lhs[0] * rhs[1], lhs[0] * rhs[2], 
+                          lhs[1] * rhs[0], lhs[1] * rhs[1], lhs[1] * rhs[2], 
+                          lhs[2] * rhs[0], lhs[2] * rhs[1], lhs[2] * rhs[2], 
+                          lhs[3] * rhs[0], lhs[3] * rhs[1], lhs[3] * rhs[2], 
+                          lhs[4] * rhs[0], lhs[4] * rhs[1], lhs[4] * rhs[2], 
+                          lhs[5] * rhs[0], lhs[5] * rhs[1], lhs[5] * rhs[2] };
+    }
+
+
+    //
+    // Vector7d impl
+    //
+
+    constexpr Vector7d::Vector7d() : base_type{} {}
+
+    constexpr Vector7d::Vector7d(scalar p, scalar q, scalar r, scalar m, scalar x, scalar y, scalar z) :
+             base_type{ p, q, r, m, x, y, z } {}
+
+    constexpr Vector7d::Vector7d(scalar val) :
+             base_type{ val, val, val, val, val, val, val } {}
+
+    constexpr_ Vector7d::Vector7d(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Vector7d::Vector7d(const Vector5d &v,
+                                scalar y, scalar z):
+             base_type{ v[0], v[1], v[2], v[3], v[4], y, z } {}
+
+    constexpr Vector7d::Vector7d(const Vector5d &v) : 
+             base_type{ v[0], v[1], v[2], v[3], v[4], 0., 0. } {}
+
+    constexpr_ Vector7d& Vector7d::normalize()
+    {
+        return *this /= safe_norm();
+    }
+
+    constexpr_ Vector7d& Vector7d::norm(scalar val)
+    {
+        if (norm() > eps) {
+            return normalize() *= val; 
+        }
+        else {
+            (*this)[0] = val;
+            return *this;
+        }
+    }
+
+    constexpr_ scalar Vector7d::norm() const
+    {
+        return std::sqrt((*this)[0] * (*this)[0] + 
+                         (*this)[1] * (*this)[1] + 
+                         (*this)[2] * (*this)[2] + 
+                         (*this)[3] * (*this)[3] + 
+                         (*this)[4] * (*this)[4] + 
+                         (*this)[5] * (*this)[5] + 
+                         (*this)[6] * (*this)[6]);
+    }
+
+    constexpr_ scalar Vector7d::safe_norm(scalar tol) const
+    {
+        return std::max(norm(), std::abs(tol));
+    }
+
+    constexpr Vector7d Vector7d::zeros()
+    {
+        return Vector7d{};
+    }
+
+    constexpr Vector7d Vector7d::ones()
+    {
+        return Vector7d{ static_cast<scalar>(1.) };
+    }
+
+    future_constexpr_ Vector7d& Vector7d::operator+=(const Vector7d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector7d& Vector7d::operator-=(const Vector7d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector7d& Vector7d::operator*=(const Vector7d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::multiplies<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector7d& Vector7d::operator/=(const Vector7d &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::divides<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Vector7d& Vector7d::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Vector7d& Vector7d::operator+=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector7d& Vector7d::operator-=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector7d& Vector7d::operator*=(scalar val)
+    {
+        for (auto &&v_i : *this) {
+            v_i *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector7d& Vector7d::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&v_i : *this) {
+            v_i *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Vector7d& Vector7d::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    constexpr_ Vector7d normalize(Vector7d arg)
+    {
+        return arg.normalize();
+    }
+
+    constexpr_ scalar norm(const Vector7d &arg)
+    {
+        return arg.norm();
+    }
+
+    constexpr scalar dot(const Vector7d &lhs, const Vector7d &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5] + 
+               lhs[6] * rhs[6];
+    }
+
+    constexpr_ Vector7d sqrt(const Vector7d &arg)
+    {
+        return Vector7d{ std::sqrt(arg[0]), 
+                         std::sqrt(arg[1]), 
+                         std::sqrt(arg[2]), 
+                         std::sqrt(arg[3]), 
+                         std::sqrt(arg[4]), 
+                         std::sqrt(arg[5]), 
+                         std::sqrt(arg[6]) };
+    }
+
+    constexpr_ Vector7d abs(const Vector7d &arg)
+    {
+        return Vector7d{ std::abs(arg[0]), 
+                         std::abs(arg[1]), 
+                         std::abs(arg[2]), 
+                         std::abs(arg[3]), 
+                         std::abs(arg[4]), 
+                         std::abs(arg[5]), 
+                         std::abs(arg[6]) };
+    }
+
+    constexpr Vector7d operator+(const Vector7d &lhs, const Vector7d &rhs)
+    {
+        return Vector7d{ lhs[0] + rhs[0], 
+                         lhs[1] + rhs[1], 
+                         lhs[2] + rhs[2], 
+                         lhs[3] + rhs[3], 
+                         lhs[4] + rhs[4], 
+                         lhs[5] + rhs[5], 
+                         lhs[6] + rhs[6] };
+    }
+
+    constexpr Vector7d operator-(const Vector7d &rhs)
+    {
+        return Vector7d{ -rhs[0], 
+                         -rhs[1], 
+                         -rhs[2], 
+                         -rhs[3], 
+                         -rhs[4], 
+                         -rhs[5], 
+                         -rhs[6] };
+    }
+
+    constexpr Vector7d operator-(const Vector7d &lhs, const Vector7d &rhs)
+    {
+        return Vector7d{ lhs[0] - rhs[0], 
+                         lhs[1] - rhs[1], 
+                         lhs[2] - rhs[2], 
+                         lhs[3] - rhs[3], 
+                         lhs[4] - rhs[4], 
+                         lhs[5] - rhs[5], 
+                         lhs[6] - rhs[6] };
+    }
+
+    constexpr Vector7d operator*(const Vector7d &lhs, const Vector7d &rhs)
+    {
+        return Vector7d{ lhs[0] * rhs[0], 
+                         lhs[1] * rhs[1], 
+                         lhs[2] * rhs[2], 
+                         lhs[3] * rhs[3], 
+                         lhs[4] * rhs[4], 
+                         lhs[5] * rhs[5], 
+                         lhs[6] * rhs[6] };
+    }
+
+    constexpr Vector7d operator/(const Vector7d &lhs, const Vector7d &rhs)
+    {
+        return Vector7d{ lhs[0] / rhs[0], 
+                         lhs[1] / rhs[1], 
+                         lhs[2] / rhs[2], 
+                         lhs[3] / rhs[3], 
+                         lhs[4] / rhs[4], 
+                         lhs[5] / rhs[5], 
+                         lhs[6] / rhs[6] };
+    }
+
+    constexpr Vector7d operator+(const Vector7d &lhs, scalar val)
+    {
+        return Vector7d{ lhs[0] + val, 
+                         lhs[1] + val, 
+                         lhs[2] + val, 
+                         lhs[3] + val, 
+                         lhs[4] + val, 
+                         lhs[5] + val, 
+                         lhs[6] + val };
+    }
+
+    constexpr Vector7d operator+(scalar val, const Vector7d &rhs)
+    {
+        return Vector7d{ val + rhs[0], 
+                         val + rhs[1], 
+                         val + rhs[2], 
+                         val + rhs[3], 
+                         val + rhs[4], 
+                         val + rhs[5], 
+                         val + rhs[6] };
+    }
+
+    constexpr Vector7d operator-(const Vector7d &lhs, scalar val)
+    {
+        return Vector7d{ lhs[0] - val, 
+                         lhs[1] - val, 
+                         lhs[2] - val, 
+                         lhs[3] - val, 
+                         lhs[4] - val, 
+                         lhs[5] - val, 
+                         lhs[6] - val };
+    }
+
+    constexpr Vector7d operator-(scalar val, const Vector7d &rhs)
+    {
+        return Vector7d{ val - rhs[0], 
+                         val - rhs[1], 
+                         val - rhs[2], 
+                         val - rhs[3], 
+                         val - rhs[4], 
+                         val - rhs[5], 
+                         val - rhs[6] };
+    }
+
+    constexpr Vector7d operator*(const Vector7d &lhs, scalar val)
+    {
+        return Vector7d{ lhs[0] * val, 
+                         lhs[1] * val, 
+                         lhs[2] * val, 
+                         lhs[3] * val, 
+                         lhs[4] * val, 
+                         lhs[5] * val, 
+                         lhs[6] * val };
+    }
+
+    constexpr Vector7d operator*(scalar val, const Vector7d &rhs)
+    {
+        return Vector7d{ val * rhs[0], 
+                         val * rhs[1], 
+                         val * rhs[2], 
+                         val * rhs[3], 
+                         val * rhs[4], 
+                         val * rhs[5], 
+                         val * rhs[6] };
+    }
+
+    constexpr_ Vector7d operator/(const Vector7d &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Vector7d{ lhs[0] * invval, 
+                         lhs[1] * invval, 
+                         lhs[2] * invval, 
+                         lhs[3] * invval, 
+                         lhs[4] * invval, 
+                         lhs[5] * invval, 
+                         lhs[6] * invval };
+    }
+
+    constexpr Vector7d operator/(scalar val, const Vector7d &rhs)
+    {
+        return Vector7d{ val / rhs[0], 
+                         val / rhs[1], 
+                         val / rhs[2], 
+                         val / rhs[3], 
+                         val / rhs[4], 
+                         val / rhs[5], 
+                         val / rhs[6] };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Vector7d &rhs)
+    {
+        os << rhs.p() << ' ' << rhs.q() << ' ' << rhs.r() << ' ' << rhs.m() << ' ' << rhs.x() << ' ' << rhs.y() << ' ' << rhs.z();
+        return os;
+    }
+
+
+    //
+    // Matrix7x3 impl
+    //
+
+    constexpr Matrix7x3::Matrix7x3() : base_type{} {}
+
+    constexpr Matrix7x3::Matrix7x3(scalar p1, scalar p2, scalar p3,
+                                      scalar q1, scalar q2, scalar q3,
+                                      scalar r1, scalar r2, scalar r3,
+                                      scalar m1, scalar m2, scalar m3,
+                                      scalar x1, scalar x2, scalar x3,
+                                      scalar y1, scalar y2, scalar y3,
+                                      scalar z1, scalar z2, scalar z3) :
+             base_type{ p1, q1, r1, m1, x1, y1, z1,
+                        p2, q2, r2, m2, x2, y2, z2,
+                        p3, q3, r3, m3, x3, y3, z3 } {}
+
+    constexpr Matrix7x3::Matrix7x3(scalar val) :
+             base_type{ val, val, val, val, val, val, val,
+                        val, val, val, val, val, val, val,
+                        val, val, val, val, val, val, val } {}
+
+    constexpr_ Matrix7x3::Matrix7x3(const base_type &arr) :
+             base_type(arr) {}
+
+    constexpr Matrix7x3::Matrix7x3(const Matrix5x3 &m,
+                                  scalar y1, scalar y2, scalar y3,
+                                      scalar z1, scalar z2, scalar z3):
+             base_type{ m[0], m[1], m[2], m[3], m[4], y1, z1,
+                        m[5], m[6], m[7], m[8], m[9], y2, z2,
+                        m[10], m[11], m[12], m[13], m[14], y3, z3 } {}
+
+    constexpr Matrix7x3::Matrix7x3(const Matrix5x3 &m) : 
+             base_type{ m[0], m[1], m[2], m[3], m[4], 0., 0.,
+                        m[5], m[6], m[7], m[8], m[9], 0., 0.,
+                        m[10], m[11], m[12], m[13], m[14], 0., 0. } {}
+
+    constexpr Matrix7x3 Matrix7x3::zeros()
+    {
+        return Matrix7x3{};
+    }
+
+    constexpr Matrix7x3 Matrix7x3::ones()
+    {
+        return Matrix7x3{ static_cast<scalar>(1.) };
+    }
+
+    constexpr const scalar& Matrix7x3::operator()(std::size_t i, std::size_t j) const
+    {
+        return operator[](i + 7u * j);
+    }
+
+    constexpr_ scalar& Matrix7x3::operator()(std::size_t i, std::size_t j)
+    {
+        return operator[](i + 7u * j);
+    }
+
+    future_constexpr_ Matrix7x3& Matrix7x3::operator+=(const Matrix7x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::plus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix7x3& Matrix7x3::operator-=(const Matrix7x3 &other)
+    {
+        std::transform(cbegin(), cend(), other.cbegin(), begin(), std::minus<scalar>());
+        return *this;
+    }
+
+    future_constexpr_ Matrix7x3& Matrix7x3::operator=(scalar val)
+    {
+        std::fill(this->begin(), this->end(), val);
+        return *this;
+    }
+
+    constexpr_ Matrix7x3& Matrix7x3::operator+=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij += val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix7x3& Matrix7x3::operator-=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij -= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix7x3& Matrix7x3::operator*=(scalar val)
+    {
+        for (auto &&m_ij : *this) {
+            m_ij *= val;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix7x3& Matrix7x3::operator/=(scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        for (auto &&m_ij : *this) {
+            m_ij *= invval;
+        }
+        return *this;
+    }
+
+    constexpr_ Matrix7x3& Matrix7x3::operator=(const base_type &arr)
+    {
+        base_type::operator=(arr);
+        return *this;
+    }
+
+    future_constexpr_ scalar sumsqr(const Matrix7x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + arg_ij * arg_ij; });
+    }
+
+    future_constexpr_ scalar sumabs(const Matrix7x3 &arg)
+    {
+        return std::accumulate(arg.cbegin(), arg.cend(), 
+                               static_cast<scalar>(0.), 
+                               [](scalar accum, scalar arg_ij) { return accum + std::abs(arg_ij); });
+    }
+
+    constexpr scalar dot(const Matrix7x3 &lhs, const Matrix7x3 &rhs)
+    {
+        return lhs[0] * rhs[0] + 
+               lhs[1] * rhs[1] + 
+               lhs[2] * rhs[2] + 
+               lhs[3] * rhs[3] + 
+               lhs[4] * rhs[4] + 
+               lhs[5] * rhs[5] + 
+               lhs[6] * rhs[6] + 
+               lhs[7] * rhs[7] + 
+               lhs[8] * rhs[8] + 
+               lhs[9] * rhs[9] + 
+               lhs[10] * rhs[10] + 
+               lhs[11] * rhs[11] + 
+               lhs[12] * rhs[12] + 
+               lhs[13] * rhs[13] + 
+               lhs[14] * rhs[14] + 
+               lhs[15] * rhs[15] + 
+               lhs[16] * rhs[16] + 
+               lhs[17] * rhs[17] + 
+               lhs[18] * rhs[18] + 
+               lhs[19] * rhs[19] + 
+               lhs[20] * rhs[20];
+    }
+
+    constexpr_ Matrix7x3 sqrt(const Matrix7x3 &arg)
+    {
+        return Matrix7x3{ std::sqrt(arg[0]), std::sqrt(arg[7]), std::sqrt(arg[14]), 
+                          std::sqrt(arg[1]), std::sqrt(arg[8]), std::sqrt(arg[15]), 
+                          std::sqrt(arg[2]), std::sqrt(arg[9]), std::sqrt(arg[16]), 
+                          std::sqrt(arg[3]), std::sqrt(arg[10]), std::sqrt(arg[17]), 
+                          std::sqrt(arg[4]), std::sqrt(arg[11]), std::sqrt(arg[18]), 
+                          std::sqrt(arg[5]), std::sqrt(arg[12]), std::sqrt(arg[19]), 
+                          std::sqrt(arg[6]), std::sqrt(arg[13]), std::sqrt(arg[20]) };
+    }
+
+    constexpr_ Matrix7x3 abs(const Matrix7x3 &arg)
+    {
+        return Matrix7x3{ std::abs(arg[0]), std::abs(arg[7]), std::abs(arg[14]), 
+                          std::abs(arg[1]), std::abs(arg[8]), std::abs(arg[15]), 
+                          std::abs(arg[2]), std::abs(arg[9]), std::abs(arg[16]), 
+                          std::abs(arg[3]), std::abs(arg[10]), std::abs(arg[17]), 
+                          std::abs(arg[4]), std::abs(arg[11]), std::abs(arg[18]), 
+                          std::abs(arg[5]), std::abs(arg[12]), std::abs(arg[19]), 
+                          std::abs(arg[6]), std::abs(arg[13]), std::abs(arg[20]) };
+    }
+
+    constexpr Matrix7x3 operator+(const Matrix7x3 &lhs, const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ lhs[0] + rhs[0], lhs[7] + rhs[7], lhs[14] + rhs[14], 
+                          lhs[1] + rhs[1], lhs[8] + rhs[8], lhs[15] + rhs[15], 
+                          lhs[2] + rhs[2], lhs[9] + rhs[9], lhs[16] + rhs[16], 
+                          lhs[3] + rhs[3], lhs[10] + rhs[10], lhs[17] + rhs[17], 
+                          lhs[4] + rhs[4], lhs[11] + rhs[11], lhs[18] + rhs[18], 
+                          lhs[5] + rhs[5], lhs[12] + rhs[12], lhs[19] + rhs[19], 
+                          lhs[6] + rhs[6], lhs[13] + rhs[13], lhs[20] + rhs[20] };
+    }
+
+    constexpr Matrix7x3 operator-(const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ -rhs[0], -rhs[7], -rhs[14], 
+                          -rhs[1], -rhs[8], -rhs[15], 
+                          -rhs[2], -rhs[9], -rhs[16], 
+                          -rhs[3], -rhs[10], -rhs[17], 
+                          -rhs[4], -rhs[11], -rhs[18], 
+                          -rhs[5], -rhs[12], -rhs[19], 
+                          -rhs[6], -rhs[13], -rhs[20] };
+    }
+
+    constexpr Matrix7x3 operator-(const Matrix7x3 &lhs, const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ lhs[0] - rhs[0], lhs[7] - rhs[7], lhs[14] - rhs[14], 
+                          lhs[1] - rhs[1], lhs[8] - rhs[8], lhs[15] - rhs[15], 
+                          lhs[2] - rhs[2], lhs[9] - rhs[9], lhs[16] - rhs[16], 
+                          lhs[3] - rhs[3], lhs[10] - rhs[10], lhs[17] - rhs[17], 
+                          lhs[4] - rhs[4], lhs[11] - rhs[11], lhs[18] - rhs[18], 
+                          lhs[5] - rhs[5], lhs[12] - rhs[12], lhs[19] - rhs[19], 
+                          lhs[6] - rhs[6], lhs[13] - rhs[13], lhs[20] - rhs[20] };
+    }
+
+    constexpr Matrix7x3 operator+(const Matrix7x3 &lhs, scalar val)
+    {
+        return Matrix7x3{ lhs[0] + val, lhs[7] + val, lhs[14] + val, 
+                          lhs[1] + val, lhs[8] + val, lhs[15] + val, 
+                          lhs[2] + val, lhs[9] + val, lhs[16] + val, 
+                          lhs[3] + val, lhs[10] + val, lhs[17] + val, 
+                          lhs[4] + val, lhs[11] + val, lhs[18] + val, 
+                          lhs[5] + val, lhs[12] + val, lhs[19] + val, 
+                          lhs[6] + val, lhs[13] + val, lhs[20] + val };
+    }
+
+    constexpr Matrix7x3 operator+(scalar val, const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ val + rhs[0], val + rhs[7], val + rhs[14], 
+                          val + rhs[1], val + rhs[8], val + rhs[15], 
+                          val + rhs[2], val + rhs[9], val + rhs[16], 
+                          val + rhs[3], val + rhs[10], val + rhs[17], 
+                          val + rhs[4], val + rhs[11], val + rhs[18], 
+                          val + rhs[5], val + rhs[12], val + rhs[19], 
+                          val + rhs[6], val + rhs[13], val + rhs[20] };
+    }
+
+    constexpr Matrix7x3 operator-(const Matrix7x3 &lhs, scalar val)
+    {
+        return Matrix7x3{ lhs[0] - val, lhs[7] - val, lhs[14] - val, 
+                          lhs[1] - val, lhs[8] - val, lhs[15] - val, 
+                          lhs[2] - val, lhs[9] - val, lhs[16] - val, 
+                          lhs[3] - val, lhs[10] - val, lhs[17] - val, 
+                          lhs[4] - val, lhs[11] - val, lhs[18] - val, 
+                          lhs[5] - val, lhs[12] - val, lhs[19] - val, 
+                          lhs[6] - val, lhs[13] - val, lhs[20] - val };
+    }
+
+    constexpr Matrix7x3 operator-(scalar val, const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ val - rhs[0], val - rhs[7], val - rhs[14], 
+                          val - rhs[1], val - rhs[8], val - rhs[15], 
+                          val - rhs[2], val - rhs[9], val - rhs[16], 
+                          val - rhs[3], val - rhs[10], val - rhs[17], 
+                          val - rhs[4], val - rhs[11], val - rhs[18], 
+                          val - rhs[5], val - rhs[12], val - rhs[19], 
+                          val - rhs[6], val - rhs[13], val - rhs[20] };
+    }
+
+    constexpr Matrix7x3 operator*(const Matrix7x3 &lhs, scalar val)
+    {
+        return Matrix7x3{ lhs[0] * val, lhs[7] * val, lhs[14] * val, 
+                          lhs[1] * val, lhs[8] * val, lhs[15] * val, 
+                          lhs[2] * val, lhs[9] * val, lhs[16] * val, 
+                          lhs[3] * val, lhs[10] * val, lhs[17] * val, 
+                          lhs[4] * val, lhs[11] * val, lhs[18] * val, 
+                          lhs[5] * val, lhs[12] * val, lhs[19] * val, 
+                          lhs[6] * val, lhs[13] * val, lhs[20] * val };
+    }
+
+    constexpr Matrix7x3 operator*(scalar val, const Matrix7x3 &rhs)
+    {
+        return Matrix7x3{ val * rhs[0], val * rhs[7], val * rhs[14], 
+                          val * rhs[1], val * rhs[8], val * rhs[15], 
+                          val * rhs[2], val * rhs[9], val * rhs[16], 
+                          val * rhs[3], val * rhs[10], val * rhs[17], 
+                          val * rhs[4], val * rhs[11], val * rhs[18], 
+                          val * rhs[5], val * rhs[12], val * rhs[19], 
+                          val * rhs[6], val * rhs[13], val * rhs[20] };
+    }
+
+    constexpr_ Matrix7x3 operator/(const Matrix7x3 &lhs, scalar val)
+    {
+        const auto invval{ static_cast<scalar>(1.) / val };
+        return Matrix7x3{ lhs[0] * invval, lhs[7] * invval, lhs[14] * invval, 
+                          lhs[1] * invval, lhs[8] * invval, lhs[15] * invval, 
+                          lhs[2] * invval, lhs[9] * invval, lhs[16] * invval, 
+                          lhs[3] * invval, lhs[10] * invval, lhs[17] * invval, 
+                          lhs[4] * invval, lhs[11] * invval, lhs[18] * invval, 
+                          lhs[5] * invval, lhs[12] * invval, lhs[19] * invval, 
+                          lhs[6] * invval, lhs[13] * invval, lhs[20] * invval };
+    }
+
+    inline std::ostream& operator<<(std::ostream &os, const Matrix7x3 &rhs)
+    {
+        os << rhs.p1() << ' ' << rhs.p2() << ' ' << rhs.p3() << '\n' 
+           << rhs.q1() << ' ' << rhs.q2() << ' ' << rhs.q3() << '\n' 
+           << rhs.r1() << ' ' << rhs.r2() << ' ' << rhs.r3() << '\n' 
+           << rhs.m1() << ' ' << rhs.m2() << ' ' << rhs.m3() << '\n' 
+           << rhs.x1() << ' ' << rhs.x2() << ' ' << rhs.x3() << '\n' 
+           << rhs.y1() << ' ' << rhs.y2() << ' ' << rhs.y3() << '\n' 
+           << rhs.z1() << ' ' << rhs.z2() << ' ' << rhs.z3();
+        return os;
+    }
+
+    constexpr Vector7d operator*(const Matrix7x3 &lhs, const Vector3d &rhs)
+    {
+        return Vector7d{ lhs[0] * rhs[0] + lhs[7] * rhs[1] + lhs[14] * rhs[2], 
+                         lhs[1] * rhs[0] + lhs[8] * rhs[1] + lhs[15] * rhs[2], 
+                         lhs[2] * rhs[0] + lhs[9] * rhs[1] + lhs[16] * rhs[2], 
+                         lhs[3] * rhs[0] + lhs[10] * rhs[1] + lhs[17] * rhs[2], 
+                         lhs[4] * rhs[0] + lhs[11] * rhs[1] + lhs[18] * rhs[2], 
+                         lhs[5] * rhs[0] + lhs[12] * rhs[1] + lhs[19] * rhs[2], 
+                         lhs[6] * rhs[0] + lhs[13] * rhs[1] + lhs[20] * rhs[2] };
+    }
+
+    constexpr Matrix7x3 outer(const Vector7d &lhs, const Vector3d &rhs)
+    {
+        return Matrix7x3{ lhs[0] * rhs[0], lhs[0] * rhs[1], lhs[0] * rhs[2], 
+                          lhs[1] * rhs[0], lhs[1] * rhs[1], lhs[1] * rhs[2], 
+                          lhs[2] * rhs[0], lhs[2] * rhs[1], lhs[2] * rhs[2], 
+                          lhs[3] * rhs[0], lhs[3] * rhs[1], lhs[3] * rhs[2], 
+                          lhs[4] * rhs[0], lhs[4] * rhs[1], lhs[4] * rhs[2], 
+                          lhs[5] * rhs[0], lhs[5] * rhs[1], lhs[5] * rhs[2], 
+                          lhs[6] * rhs[0], lhs[6] * rhs[1], lhs[6] * rhs[2] };
+    }
+
+
+

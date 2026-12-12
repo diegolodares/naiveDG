@@ -1,0 +1,140 @@
+#
+# Example file to import using tr7::Paramfile:
+#     tr7::Paramfile p("path/to/this/file");
+#
+# The general format is LABEL [= | :] VALUE
+#
+
+
+# comment
+// also a comment
+! also a comment
+% also a comment
+
+
+#
+# Supports plain-old-datatypes like double, int, char (between ''), bool and the
+# std types std::string (between "") and std::complex (the latter must be written 
+# in the standard C++ form : (re, imag)). The default type is double. 
+#
+# e.g.:
+#
+#   auto a               = p.get("a");
+#   auto a_int           = p.get<int>("a");
+#   auto b               = p.get<bool>("b");
+#   auto cx              = p.get<std::complex<double>>("cx");
+#   auto message         = p.get<std::string>("message");
+#
+
+a               : - 5e-6                # we can also write in-line comments
+b               = false                 # bool also supports 1 or 0
+cx              = -(100, 3)
+message         = "dijo \"me gustan los habiones\" # this is part of the string, not a comment!" # ommited comment
+
+
+#
+#  The tr7/base/ supported types are tr7::Vector3d (fixed 3 x 1 array), tr7::Quaternion
+# (fixed 4 x 1 array), tr7::Euler_angles (fixed 3 x 1 array) and tr7::Wind_angles
+# (fixed 2 x 1 array).
+#
+# e.g.:
+#
+#   auto vv = p.get<tr7::Vector3d>("v");
+#   auto ve = p.get<tr7::Euler_angles>("v");
+#   auto vq = p.get<tr7::Quaternion>("v");
+#   auto vw = p.get<tr7::Wind_angles>("v");
+#
+
+v = [1., 3., +4, -5.] # Note: if we use p.get<tr7::Vector3d | tr7::Euler_angles>, we will only read the first 3 characters, or
+                      # if we use p.get<tr7::Wind_angles>, we will only read the first 2 characters
+
+
+#
+# Supported 1-D array types are std::array<T, N>, std::vector<T> and tr7::Marray<T, 1>, e.g.
+#
+#     auto A = p.get<std::array<double, 5>>("A");
+#     auto B = p.get<std::vector<double>>("B");
+#     auto C = p.get<tr7::Marray<double, 1>>("C");
+#
+# Note: the format is mostly free, supporting an arbitary number of newline characters, 
+#       comma/space as separators, and optional opening/closing square brackets. 
+#
+# Note: If we read the values as std::arrays of fixed size N, p.get() will only return 
+#       the first N numbers.
+#
+
+A  : 7 8 5
+
+     4 3 # comment
+     
+B = 4., 5., 6., 919
+
+C : [1., 2., 3.]
+
+
+#
+# The supported 2-D array types are tr7::Marray<T, 2> and tr7::Matrix3x3 (a fixed 3 x 3 matrix type). 
+# A matrix should be written using the ";" character as a row separator (like in Matlab). 
+# As with the 1-D arrays, brackets are always optional.
+#
+# e.g.:
+#
+#    auto Ma = p.get<tr7::Marray<double, 2>>("Ma");
+#    auto Mb = p.get<tr7::Matrix3x3>("Mb");
+#
+
+Ma : [1., 2., 3., 4.;
+    5., 6., 7. 8.]
+
+Mb = [1., .2 3.;    
+    4., 5, + 6.;    
+    +7., 8., -9.]
+
+
+#
+# Structs (groups of variables) are also supported, and can be nested. They are declared as
+# "struct <name>", followed by an "{", and a closing "}", e.g.,
+#
+#    auto val = p.get<double>("bla.val");
+#    auto s = p.get<std::string>("bla.blo.s");
+#    auto M = p.get<tr7::Marray<double, 2>>("bla.ha.ho.M");
+#
+# We can also get the fieldnames of a struct, e.g., 
+#
+#    auto bla_fields = p.fieldnames("bla");         --> bla_fields == std::vector<std::string>{ "val", "blo", "ha" }
+#    auto blablo_fields = p.fieldnames("bla.blo");  --> blablo_fields == std::vector<std::string>{ "s" }
+#
+
+struct bla
+{
+	val = 44. # comment
+
+	struct blo { s = "hola" }
+
+	struct ha {
+		struct ho { M = [1., 2., 3., 4.; ! comment
+                         5., 6., 7. 8.] } }
+}
+
+
+# 
+# Finally, we admit a limited scripting: the construct eval{ a * f(args) [+ | -] b }, where a, b are optional
+# literal scalars and f(args) is one of the tr7::Marray initializers (see tr7/marray.h):
+#
+#   * for get<tr7::Marray<T, 2>> --> f(args) can be : zeros(n), zeros(n1, n2), eye(n), ones(n), ones(n1, n2) (single-argument functions will return square matrices)
+#   
+#   * for get<tr7::Marray<T, 1>> --> f(args) can be : zeros(n), ones(n), linspace(initval, finalval, npoints), colon(initval, finalval, stepval)
+#
+# e.g.:
+#   
+#   auto AM1 = p.get<tr7::Marray<T, 1>>("AM"); --> will return a 1-D Marray of size 3
+#   auto AM2 = p.get<tr7::Marray<T, 2>>("AM"); --> will return a square matrix 3 x 3
+#   auto BM = p.get<tr7::Marray<T, 2>>("BM");
+#   auto CM = p.get<tr7::Marray<T, 2>>("CM");
+#
+
+AM = eval{ -ones(3) }
+BM = eval{ 1.3 * ones(3, 5) - 1 } !comment
+CM = eval{linspace(0, 1, 10)}
+
+ 
